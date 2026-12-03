@@ -88,9 +88,14 @@
       const cnt = new Map(); cls.forEach(c => cnt.set(c, (cnt.get(c) || 0) + 1));
       h += `<tr><td class="m"><a class="lk" data-meaning="${mi}">${UI.esc(w.meanings[mi].gloss)}</a></td>`;
       for (const i of order) {
-        // a cell is wrong if the machine groups it with a different set of languages than the truth
-        let bad = false;
-        for (let j = 0; j < an.n && !bad; j++) if ((pred[i] === pred[j]) !== (tru[i] === tru[j])) bad = true;
+        // a cell is wrong if the machine's set for it overlaps poorly with its true set (per-word B-cubed F)
+        let same = 0, np = 0, nt = 0;
+        for (let j = 0; j < an.n; j++) {
+          const a = pred[i] === pred[j], b = tru[i] === tru[j];
+          if (a) np++; if (b) nt++; if (a && b) same++;
+        }
+        const f1 = 2 * (same / np) * (same / nt) / Math.max(1e-9, same / np + same / nt);
+        const bad = f1 < 0.67;
         if (bad) wrong++;
         const c = cnt.get(cls[i]) > 1 ? CLS_COL[seen.indexOf(cls[i]) % CLS_COL.length] : 'transparent';
         h += `<td style="background:${c}" class="${bad ? 'wrong' : ''}" data-form="${UI.esc(P.str(an.leaves[i].lex[mi].form))}" data-voice="${an.leaves[i].id}">${UI.esc(P.str(an.leaves[i].lex[mi].form))}</td>`;
@@ -156,16 +161,16 @@
     const rf = state.tree === 'cog' ? an.rfCog : an.rfPhon;
     const mtree = state.tree === 'cog' ? an.treeCog : an.treePhon;
     const mat = matrix(an);
-    let h = `<h2>The machine linguist</h2><p class="note">A program gets only today's ${an.n} word lists, with no history, no dates and no tree. It aligns every pair of words sound by sound, learns which sounds regularly correspond between each pair of languages, sorts the words into cognate sets, builds a family tree from the share of cognates (neighbour joining), and reconstructs the proto-language by working backwards along that tree, assuming that losing and weakening sounds is easier than gaining them. This is the comparative method, mechanised. Here is how it does against the truth.</p>`;
+    let h = `<h2>The machine linguist</h2><p class="note">A program gets only today's ${an.n} word lists, with no history, no dates and no tree. It aligns every pair of words sound by sound, learns which sounds regularly correspond between each pair of languages (against a background of chance pairings from unrelated words), sorts the words into cognate sets, builds a family tree from the share of cognates (neighbour joining), and reconstructs the proto-language by working backwards along that tree, assuming that losing and weakening sounds is easier than gaining them. This is the comparative method, mechanised. Here is how it does against the truth.</p>`;
     h += `<div class="cards">
-      <div class="card kpi" data-tip="B-cubed F-score of the machine's cognate sets against the true ones, averaged over all meanings"><b>${Math.round(an.cognateF * 100)}%</b><span>cognate sets right</span><div class="vs">${Math.round(an.cognateFSimple * 100)}% if it judges by sound similarity alone, without learning correspondences</div></div>
-      <div class="card kpi" data-tip="Groupings (clades) of the true tree that the machine's tree also contains"><b>${an.rfCog.shared} / ${an.rfCog.a}</b><span>branches of the family tree found</span><div class="vs">${an.rfPhon.shared} / ${an.rfPhon.a} from raw sound distances instead of cognates</div></div>
+      <div class="card kpi" data-tip="B-cubed F-score of the machine's cognate sets against the true ones, averaged over all meanings"><b>${Math.round(an.cognateF * 100)}%</b><span>cognate sets right</span><div class="vs">${Math.round(an.cognateFSimple * 100)}% judging by sound similarity alone. Most changes here are small steps, so the learned correspondences matter most between distant relatives.</div></div>
+      <div class="card kpi" data-tip="Groupings (clades) of the true tree that the machine's tree also contains"><b>${an.rfCog.shared} / ${an.rfCog.a}</b><span>branches of the family tree found</span><div class="vs">${an.rfCog.b - an.rfCog.shared} of the machine's ${an.rfCog.b} groupings are not real (often where the truth is a three-way split). From raw sound distances instead: ${an.rfPhon.shared} / ${an.rfPhon.a}.</div></div>
       <div class="card kpi" data-tip="How close each machine reconstruction is to the true ancestral word, by phonetic alignment"><b>${Math.round(an.reconAvg)}%</b><span>accuracy of reconstructed proto-words</span><div class="vs">over ${an.recon.length} words with at least three cognates</div></div>
     </div>`;
     h += `<h2>Family tree</h2><div class="pairpick"><span class="note">Machine tree from</span><select id="treesrc"><option value="cog"${state.tree === 'cog' ? ' selected' : ''}>shared cognates</option><option value="phon"${state.tree === 'phon' ? ' selected' : ''}>sound distances</option></select><span class="note">Red dashed branches group languages that are not a real branch.</span></div>`;
     h += `<div class="twotrees"><div class="card" style="padding:8px">${clado(an.trueTree, an, null, 'The truth')}</div><div class="card" style="padding:8px">${clado(mtree, an, rf.sa && I.splits(an.trueTree, an.n), 'The machine’s guess')}</div></div>`;
     h += `<h2>Comparing two languages</h2>${pairSection(an)}`;
-    h += `<h2>Cognate sets</h2><div class="pairpick"><span class="note">Colour by</span><select id="matsrc"><option value="machine"${state.mat === 'machine' ? ' selected' : ''}>the machine's judgement</option><option value="truth"${state.mat === 'truth' ? ' selected' : ''}>the truth</option></select><span class="note">Same colour in a row means cognate. Outlined cells (${mat.wrong}) are grouped wrongly by the machine. Click any word to hear it.</span></div>${mat.html}`;
+    h += `<h2>Cognate sets</h2><div class="pairpick"><span class="note">Colour by</span><select id="matsrc"><option value="machine"${state.mat === 'machine' ? ' selected' : ''}>the machine's judgement</option><option value="truth"${state.mat === 'truth' ? ' selected' : ''}>the truth</option></select><span class="note">Same colour in a row means cognate. Outlined cells (${mat.wrong} of ${w.meanings.length * an.n}) are words the machine put in a clearly wrong set. Click any word to hear it.</span></div>${mat.html}`;
     h += `<h2>Reconstructing ${UI.esc(UI.name(w.root))}</h2><p class="note">For each meaning, the machine takes its biggest cognate set and works out the most economical ancestor. Machine guess, then the truth.</p><div class="recon">`;
     for (const r of an.recon) {
       h += `<div><span class="g">${UI.esc(w.meanings[r.mi].gloss)}</span><span class="ipa">*${UI.esc(P.str(r.form))}</span><span class="ipa dim">*${UI.esc(P.str(r.truth))}</span><span class="sc ${r.score >= 90 ? 'good' : r.score < 60 ? 'bad' : ''}">${r.score}</span></div>`;

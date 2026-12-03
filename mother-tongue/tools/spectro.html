@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mother Tongue · synthesizer spectrograms</title>
+<style>
+  body { margin: 0; padding: 16px; background: #efe6d2; color: #2f2519; font-family: Georgia, serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; color: #6f604c; font-size: 14px; }
+  figure { margin: 0 0 14px; }
+  figcaption { font-size: 15px; margin-bottom: 4px; }
+  canvas { display: block; border: 1px solid #c7b694; background: #fff; }
+  input { font: inherit; font-size: 16px; padding: 4px 8px; width: 320px; }
+</style>
+</head>
+<body>
+<h1>Synthesizer spectrograms</h1>
+<p>A development aid. Each word is rendered by <code>js/synth.js</code> and analysed here (0–6 kHz, dark is loud). Vowel formants should show as dark bands, fricatives as noise high up, stops as gaps. Type words (IPA, separated by spaces) and press Enter. Click a picture to hear it.</p>
+<input id="words" value="mama sasa ʃiːna kʷato pʰeðir ãŋkʰo rulja iuai">
+<div id="out"></div>
+<script src="../js/core.js"></script>
+<script src="../js/phon.js"></script>
+<script src="../js/synth.js"></script>
+<script>
+  'use strict';
+  const P = MT.P, S = MT.Synth;
+  function spectro(data) {
+    const N = 512, hop = 64, frames = Math.floor((data.length - N) / hop);
+    const fmax = 6000, bins = Math.floor(fmax / (S.SR / N));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, frames); cv.height = bins;
+    const g = cv.getContext('2d'), img = g.createImageData(cv.width, cv.height);
+    const re = new Float64Array(N), im = new Float64Array(N);
+    for (let f = 0; f < frames; f++) {
+      for (let k = 0; k < bins; k++) {
+        let r = 0, i = 0;
+        for (let n = 0; n < N; n += 2) {
+          const x = data[f * hop + n] * (0.5 - 0.5 * Math.cos(2 * Math.PI * n / N));
+          const a = 2 * Math.PI * k * n / N;
+          r += x * Math.cos(a); i -= x * Math.sin(a);
+        }
+        const db = 10 * Math.log10(r * r + i * i + 1e-9);
+        const v = Math.max(0, Math.min(255, 255 - (db + 30) * 4.2));
+        const p = ((bins - 1 - k) * cv.width + f) * 4;
+        img.data[p] = v; img.data[p + 1] = v * 0.96; img.data[p + 2] = v * 0.9; img.data[p + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    cv.style.width = cv.width * 2 + 'px'; cv.style.height = cv.height * 1.2 + 'px';
+    return cv;
+  }
+  function run() {
+    const out = document.getElementById('out');
+    out.innerHTML = '';
+    for (const w of document.getElementById('words').value.split(/\s+/).filter(Boolean)) {
+      const word = P.parse(w);
+      if (!word) continue;
+      const fig = document.createElement('figure');
+      fig.innerHTML = `<figcaption>${w}</figcaption>`;
+      const cv = spectro(S.render(word, { f0: 120 }));
+      cv.addEventListener('click', () => S.play(word, { f0: 120 }));
+      fig.appendChild(cv);
+      out.appendChild(fig);
+    }
+  }
+  document.getElementById('words').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  run();
+</script>
+</body>
+</html>

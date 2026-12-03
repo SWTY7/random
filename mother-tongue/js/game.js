@@ -47,7 +47,7 @@
     const w = app.world;
     const cands = [];
     for (const L of w.langs) for (const r of L.rules) {
-      if (!r.map || r.changed.length < 3 || r.kept.length < 2) continue;
+      if (!r.map || r.map.length > 6 || r.changed.length < 3 || r.kept.length < 2) continue;
       cands.push({ L, r });
     }
     if (!cands.length) return null;

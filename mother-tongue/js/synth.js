@@ -32,9 +32,11 @@
     return [F1, F2, F3];
   }
   const LOCUS = { lab: 850, ldent: 1100, dent: 1500, alv: 1700, palv: 2000, pal: 2300, vel: null, uvu: 1200, glot: null };
-  const FRIC = {   // centre, bandwidth, gain
-    lab: [1400, 2500, 0.18], ldent: [5200, 4000, 0.22], dent: [5800, 4000, 0.22], alv: [5600, 1500, 0.9], palv: [3100, 1300, 0.85],
-    pal: [3700, 1200, 0.55], vel: [1700, 800, 0.45], uvu: [1150, 600, 0.45], glot: [0, 0, 0],
+  // centre, bandwidth, gain. Gains are calibrated so that, against a vowel, s is about −8 dB, ʃ −7, x −11,
+  // and the weak f, θ, ɸ around −16 dB, as in real speech.
+  const FRIC = {
+    lab: [1400, 2500, 0.06], ldent: [5200, 4000, 0.063], dent: [5800, 4000, 0.051], alv: [5600, 1500, 0.132], palv: [3100, 1300, 0.41],
+    pal: [3700, 1200, 0.2], vel: [1700, 800, 0.7], uvu: [1150, 600, 1.25], glot: [0, 0, 0],
   };
   const BURST = { lab: [900, 2000], ldent: [1500, 2000], dent: [3800, 2500], alv: [4000, 2500], palv: [3000, 1500], pal: [3000, 1500], vel: [2000, 900], uvu: [1300, 700], glot: [0, 0] };
 
@@ -74,13 +76,13 @@
             const fr = FRIC[f.place === 'alv' ? 'alv' : 'palv'];
             ph.push({ dur: 0.08, F, B, av: f.voice ? 0.35 : 0, af: fr[2], ff: fr[0], fb: fr[1], asp: 0 });
           } else {
-            ph.push({ dur: 0.012, F, B, av: f.voice ? 0.3 : 0, af: 0.9, ff: burst[0], fb: burst[1], asp: 0.2 });
+            ph.push({ dur: 0.012, F, B, av: f.voice ? 0.3 : 0, af: 0.3, ff: burst[0], fb: burst[1], asp: 0.12 });
           }
-          if (!f.voice) ph.push({ dur: f.sec === 'ʰ' ? 0.065 : 0.022, F: vf, B: [200, 150, 200], av: 0, af: 0, asp: f.sec === 'ʰ' ? 0.6 : 0.3 });
+          if (!f.voice) ph.push({ dur: f.sec === 'ʰ' ? 0.065 : 0.022, F: vf, B: [200, 150, 200], av: 0, af: 0, asp: f.sec === 'ʰ' ? 0.3 : 0.15 });
         }
       } else if (m === 'fric') {
         if (f.place === 'glot') {
-          ph.push({ dur: 0.08, F: vf, B: [200, 150, 200], av: f.voice ? 0.4 : 0, af: 0, asp: 0.6 });
+          ph.push({ dur: 0.08, F: vf, B: [200, 150, 200], av: f.voice ? 0.4 : 0, af: 0, asp: 0.55 });
         } else {
           const fr = FRIC[f.place];
           ph.push({ dur: 0.1, F, B, av: f.voice ? 0.4 : 0, af: fr[2] * (f.voice ? 0.6 : 1), ff: fr[0], fb: fr[1], asp: 0 });
@@ -89,7 +91,7 @@
         const nF2 = { lab: 1100, alv: 1500, pal: 2000, vel: 2200, uvu: 1300 }[f.place] || 1400;
         ph.push({ dur: 0.075, F: [250, nF2, 2600], B: [100, 300, 400], av: 0.55, af: 0, asp: 0, nas: 1 });
       } else if (m === 'lat') {
-        ph.push({ dur: 0.07, F: [360, f.place === 'pal' ? 2000 : 1100, 2700], B: [80, 150, 200], av: f.voice ? 0.75 : 0, af: f.voice ? 0 : 0.45, ff: 3800, fb: 2500, asp: 0 });
+        ph.push({ dur: 0.07, F: [360, f.place === 'pal' ? 2000 : 1100, 2700], B: [80, 150, 200], av: f.voice ? 0.75 : 0, af: f.voice ? 0 : 0.12, ff: 3800, fb: 2500, asp: 0 });
       } else if (m === 'trill') {
         ph.push({ dur: 0.085, F: f.place === 'uvu' ? [450, 1200, 2400] : [420, 1300, 1700], B: [100, 150, 200], av: 0.8, af: 0, asp: 0, am: 27 });
       } else if (m === 'tap') {

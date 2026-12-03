@@ -91,6 +91,11 @@
   R.ENV = ENV;
 
   const invList = L => [...L.inv];
+  // "p t k → b d g"; when many sounds all go to one place, "{f s v …} → ∅"
+  R.notation = (from, to) => {
+    if (from.length > 4 && to.every(t => t === to[0])) return '{' + from.join(' ') + '} → ' + to[0];
+    return from.join(' ') + ' → ' + to.join(' ');
+  };
   // A rule that maps each matching sound in the inventory to another sound.
   function mapRule(L, o) {
     const map = new Map();
@@ -107,7 +112,7 @@
     const focusPred = o.focusPred || (() => true);
     return {
       kind: o.kind, name: o.name,
-      note: from.join(' ') + ' → ' + to.join(' ') + (env.s ? ' / ' + env.s : ''),
+      note: R.notation(from, to) + (env.s ? ' / ' + env.s : ''),
       focus: [(s, w, i, x) => map.has(s) && focusPred(s, w, i, x)],
       left: env.left, right: env.right,
       out: segs => { const t = map.get(segs[0]); return t ? [t] : []; },
@@ -461,7 +466,7 @@
     return {
       focus: [s => map.has(s)], left: env.left, right: env.right,
       out: segs => { const t = map.get(segs[0]); return t ? [t] : []; },
-      note: pairs.map(p => p[0]).join(' ') + ' → ' + pairs.map(p => p[1] || '∅').join(' ') + (env.s ? ' / ' + env.s : ''),
+      note: R.notation(pairs.map(p => p[0]), pairs.map(p => p[1] || '∅')) + (env.s ? ' / ' + env.s : ''),
     };
   };
   R.KINDS = [...new Set(GEN.map(g => g.kind))];

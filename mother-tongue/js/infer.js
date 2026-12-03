@@ -44,37 +44,46 @@
     const M = A.length;
     const first = [];
     for (let mi = 0; mi < M; mi++) first.push(I.align(A[mi], B[mi]));
+    // background: how often two sounds line up by chance, from aligning words of different meanings
+    const bg = new Map();
+    let NB = 0;
+    for (const k of [7, 31, 59]) for (let mi = 0; mi < M; mi++) {
+      for (const [x, y] of I.align(A[mi], B[(mi + k) % M]).pairs) {
+        const key = (x || '-') + '\u0001' + (y || '-');
+        bg.set(key, (bg.get(key) || 0) + 1); NB++;
+      }
+    }
     const model = { pmi: new Map() };
-    const thr = opts.thr1 ?? 0.42;
+    const thr = opts.thr1 ?? 0.4;
     for (let pass = 0; pass < 2; pass++) {
       const al = pass === 0 ? first : model.aligned;
-      const joint = new Map(), ma = new Map(), mb = new Map();
+      const joint = new Map();
       let N = 0;
       for (let mi = 0; mi < M; mi++) {
         if (al[mi].norm > thr) continue;
         for (const [x, y] of al[mi].pairs) {
-          const kx = x || '-', ky = y || '-';
-          const k = kx + '\u0001' + ky;
+          const k = (x || '-') + '\u0001' + (y || '-');
           joint.set(k, (joint.get(k) || 0) + 1);
-          ma.set(kx, (ma.get(kx) || 0) + 1); mb.set(ky, (mb.get(ky) || 0) + 1);
           N++;
         }
       }
-      // also count random pairings as the background expectation
+      // log-odds of a pairing among likely cognates against chance
       const pmi = new Map();
-      for (const [k, n] of joint) {
-        const [x, y] = k.split('\u0001');
-        pmi.set(k, Math.log((n + 0.2) * N / ((ma.get(x) + 1) * (mb.get(y) + 1))));
+      const keys = new Set([...joint.keys(), ...bg.keys()]);
+      for (const k of keys) {
+        const a = ((joint.get(k) || 0) + 0.3) / (N + 1), b = ((bg.get(k) || 0) + 0.3) / (NB + 1);
+        pmi.set(k, Math.log(a / b));
       }
-      model.pmi = pmi; model.joint = joint; model.ma = ma; model.mb = mb; model.N = N;
+      model.pmi = pmi; model.joint = joint; model.N = N;
+      // regular correspondences make a pairing cheaper, chance ones dearer; identical sounds stay cheap
       const cost = (x, y) => {
-        const p = pmi.get(x + '\u0001' + y);
-        const learned = p === undefined ? 0.75 : 1 / (1 + Math.exp(p * 1.3));
-        return 0.45 * P.dist(x, y) + 0.55 * learned;
+        const d = P.dist(x, y);
+        const p = pmi.get(x + '\u0001' + y) ?? 0;
+        return Math.min(1, (d + 0.08) * (0.3 + 1.4 / (1 + Math.exp(1.2 * p))));
       };
       model.cost = cost;
       model.aligned = [];
-      for (let mi = 0; mi < M; mi++) model.aligned.push(I.align(A[mi], B[mi], cost, 0.6));
+      for (let mi = 0; mi < M; mi++) model.aligned.push(I.align(A[mi], B[mi], cost, GAP));
     }
     model.first = first;
     return model;
@@ -104,7 +113,7 @@
 
   // ---------------------------------------------------------------- cognate detection across many languages
   // lexs: array of word lists (array of forms per meaning). Returns { classes[mi][li] -> cluster id, models }.
-  I.cognates = (lexs, thr = 0.32) => {
+  I.cognates = (lexs, thr = 0.31) => {
     const n = lexs.length, M = lexs[0].length;
     const D = [];   // D[mi] is an n×n matrix of learned distances
     for (let mi = 0; mi < M; mi++) D.push(new Float64Array(n * n));
@@ -113,7 +122,8 @@
     for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
       const model = I.pairModel(lexs[a], lexs[b]);
       for (let mi = 0; mi < M; mi++) {
-        D[mi][a * n + b] = D[mi][b * n + a] = model.aligned[mi].norm;
+        // judge by both: plain sound similarity and the alignment that knows this pair's correspondences
+        D[mi][a * n + b] = D[mi][b * n + a] = 0.5 * model.aligned[mi].norm + 0.5 * model.first[mi].norm;
         simple[mi][a * n + b] = simple[mi][b * n + a] = model.first[mi].norm;
       }
     }
@@ -388,9 +398,10 @@
         if (truth[mi][a] === truth[mi][b]) t++;
         ph += cog.D[mi][a * n + b];
       }
-      // log-corrected, so that distances add up along the tree as neighbour joining assumes
-      dCog[a * n + b] = dCog[b * n + a] = -Math.log(Math.max(0.03, c / M));
-      dTrue[a * n + b] = dTrue[b * n + a] = -Math.log(Math.max(0.03, t / M));
+      // the share of non-cognates (a log correction would make the distances additive, but it also
+      // magnifies the noise in deep comparisons, and it recovers fewer branches here)
+      dCog[a * n + b] = dCog[b * n + a] = 1 - c / M;
+      dTrue[a * n + b] = dTrue[b * n + a] = 1 - t / M;
       dPhon[a * n + b] = dPhon[b * n + a] = ph / M;
     }
     const tt = I.trueTree(world, leaves);
