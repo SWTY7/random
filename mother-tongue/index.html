@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#efe6d2">
+<title>Mother Tongue</title>
+<meta name="description" content="A family of languages grows from one proto-language over four thousand years. Hear every word, watch sound laws spread, and try the comparative method yourself.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23efe6d2' stroke='%235a4632' stroke-width='3'/%3E%3Cpath d='M32 50V30M32 30L18 16M32 30L46 16M18 16L12 8M18 16L22 6M46 16L52 8M46 16L42 6' stroke='%23a2452f' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><h1>Mother Tongue</h1><span class="sub">four thousand years of one family of languages</span></div>
+    <div id="timebar">
+      <button id="btn-play" class="play" title="Play history (Space)">▶</button>
+      <input type="range" id="year" min="0" max="160" value="160" step="1" aria-label="Year">
+      <span id="year-label" class="yr">Year 4000</span>
+    </div>
+    <div id="seedbar">
+      <label class="dim" for="seed">World</label>
+      <input id="seed" spellcheck="false" autocomplete="off" title="The world's seed. The same seed always grows the same family.">
+      <button id="btn-go" title="Grow this seed">Grow</button>
+      <button id="btn-new" title="A new random world">New world</button>
+    </div>
+  </header>
+
+  <div id="main">
+    <section id="stage">
+      <nav id="views" role="tablist">
+        <button data-view="map" class="on">Map</button>
+        <button data-view="tree">Family tree</button>
+        <button data-view="words">Words</button>
+        <button data-view="comp">Machine linguist</button>
+        <button data-view="game">Be the linguist</button>
+      </nav>
+
+      <div class="view on" id="v-map">
+        <canvas id="map"></canvas>
+        <div id="map-legend" class="card"></div>
+      </div>
+
+      <div class="view" id="v-tree">
+        <div class="viewhead">
+          <p class="note">Each line is a language, from the moment it split off to its own break-up or death. Ticks mark sound changes, so hover one to read it. Click a language to open it.</p>
+          <label class="check"><input type="checkbox" id="opt-ticks" checked> sound changes</label>
+        </div>
+        <div id="tree-wrap" class="scroll"><svg id="tree"></svg></div>
+      </div>
+
+      <div class="view" id="v-words">
+        <div class="viewhead">
+          <label>Meaning <select id="meaning"></select></label>
+          <button id="btn-mprev" class="small" title="Previous meaning">‹</button><button id="btn-mnext" class="small" title="Next meaning">›</button>
+          <button id="btn-chorus" class="small" title="Hear the word in every living language">🔊 every language</button>
+          <span class="dim note" id="words-sum"></span>
+        </div>
+        <div class="scroll" id="words-body">
+          <div id="ety-wrap"><svg id="ety"></svg></div>
+          <div id="reflexes"></div>
+        </div>
+      </div>
+
+      <div class="view" id="v-comp">
+        <div class="scroll" id="comp-body"><p class="note">Analysing…</p></div>
+      </div>
+
+      <div class="view" id="v-game">
+        <div class="scroll" id="game-body"></div>
+      </div>
+    </section>
+
+    <aside id="side">
+      <nav id="sidetabs">
+        <button data-side="lang" class="on">Language</button>
+        <button data-side="chron">Chronicle</button>
+        <button data-side="about">About</button>
+      </nav>
+      <div class="sidepane on" id="s-lang"></div>
+      <div class="sidepane" id="s-chron">
+        <div class="filters">
+          <label class="check"><input type="checkbox" data-ev="split" checked> splits</label>
+          <label class="check"><input type="checkbox" data-ev="death" checked> deaths</label>
+          <label class="check"><input type="checkbox" data-ev="sound"> sound changes</label>
+        </div>
+        <ol id="chron"></ol>
+      </div>
+      <div class="sidepane" id="s-about">
+        <h2>What this is</h2>
+        <p>Every world starts with one small people speaking one language, generated from scratch: its sounds, its stress, and a word for each of 135 basic meanings. Over four thousand years its speakers spread across the continent. When a community grows too wide, or is cut off by sea or mountains, its speech splits into daughter languages.</p>
+        <p>Each language then changes on its own. <b>Sound changes</b> are regular: when <i>p</i> becomes <i>f</i> between vowels, it does so in every word at once. That regularity is what lets linguists reconstruct languages nobody wrote down. <b>Words get replaced</b> by new coinages, drift to a neighbouring meaning (the word for <i>bark</i> may come to mean <i>skin</i>), or are <b>borrowed</b> from neighbours and fitted to the borrower's sounds. Neighbours also catch each other's sound changes.</p>
+        <p>The simulation knows the whole truth. The <b>machine linguist</b> sees only the living languages' word lists and tries to work the history out again: it aligns words, learns which sounds regularly correspond, sorts words into cognate sets, builds a family tree and reconstructs the proto-language. Then it is graded. In <b>Be the linguist</b>, you try the same.</p>
+        <p>Every word can be heard. A small formant synthesizer builds each sound from a buzzing glottis, a noise source and resonating filters, so the robot voice really is reading the phonetic symbols.</p>
+        <h2>Reading the symbols</h2>
+        <p class="note">Words are written in the International Phonetic Alphabet. <b>ː</b> marks a long vowel, a tilde (<b>ã</b>) a nasal vowel, <b>ʰ</b> aspiration, <b>ʲ</b> palatalization and <b>ʷ</b> lip-rounding. Click any sound in a language's sound chart to hear it, or hover it to read its name. ʦ ʣ ʧ ʤ are single sounds, as in <i>cats</i>, <i>adze</i>, <i>church</i> and <i>judge</i>.</p>
+        <p class="note">Rule notation: <b>p → f / V_V</b> means "p becomes f between vowels". <b>#</b> is the edge of a word, <b>C</b> any consonant, <b>V</b> any vowel and <b>∅</b> nothing.</p>
+        <p class="note">Keys: <kbd>Space</kbd> play history · <kbd>←</kbd> <kbd>→</kbd> step through time · <kbd>1</kbd>–<kbd>5</kbd> views.</p>
+      </div>
+    </aside>
+  </div>
+  <div id="tip" hidden></div>
+  <div id="busy" hidden><div class="card">Growing a language family…</div></div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/phon.js"></script>
+<script src="js/changes.js"></script>
+<script src="js/lexicon.js"></script>
+<script src="js/world.js"></script>
+<script src="js/infer.js"></script>
+<script src="js/synth.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/mapview.js"></script>
+<script src="js/treeview.js"></script>
+<script src="js/wordsview.js"></script>
+<script src="js/inspector.js"></script>
+<script src="js/compview.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
