@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixation: speed reader</title>
+<meta name="description" content="A speed reader: one word at a time on a fixed focus point, chunks, or a guided pacer, with WPM control, ramp-up and reading stats.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318191c'/%3E%3Cpath d='M32 10v10M32 44v10' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ff5c50'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5M12 17v5" /><circle cx="12" cy="12" r="3.2" /></svg>Fixation</div>
+    <div id="docTitle" title=""></div>
+    <nav>
+      <button id="bLib" data-open="lib" title="Library and import (L)">Library</button>
+      <button id="bStats" data-open="stats" title="Reading stats (S)">Stats</button>
+      <button id="bSet" data-open="set" title="Settings (,)">Settings</button>
+    </nav>
+  </header>
+
+  <main id="stage" aria-live="off">
+    <section id="vFlash" class="view">
+      <div id="reticle">
+        <div class="tick t"></div>
+        <div id="word"><span class="l"></span><span class="p"></span><span class="r"></span></div>
+        <div class="tick b"></div>
+      </div>
+      <div id="ramp" hidden></div>
+      <div id="below">
+        <p id="ctx" hidden></p>
+        <p id="hint">Press <kbd>Space</kbd> or tap to read</p>
+      </div>
+    </section>
+    <section id="vPacer" class="view" hidden>
+      <div id="ptext"></div>
+    </section>
+    <div id="empty" hidden>
+      <h2>Nothing to read yet</h2>
+      <p>Paste some text, open a file (.txt, .md, .html, .pdf, .epub) or fetch an article from a link.</p>
+      <button class="primary" data-open="lib">Add text</button>
+    </div>
+  </main>
+
+  <footer id="ctrl">
+    <input id="prog" type="range" min="0" max="1" value="0" step="1" aria-label="Position in text">
+    <div class="row">
+      <div class="grp transport">
+        <button id="bBack" class="icon" title="Back a sentence (Shift+←)" aria-label="Back a sentence"><svg viewBox="0 0 24 24"><path d="M11 6 5 12l6 6M19 6l-6 6 6 6"/></svg></button>
+        <button id="bPlay" class="play" title="Play / pause (Space)" aria-label="Play"><svg viewBox="0 0 24 24"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg></button>
+        <button id="bFwd" class="icon" title="Forward a sentence (Shift+→)" aria-label="Forward a sentence"><svg viewBox="0 0 24 24"><path d="m13 6 6 6-6 6M5 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="grp wpm">
+        <button id="wDn" class="icon sm" title="Slower (↓)" aria-label="Slower">−</button>
+        <input id="wpm" type="range" min="100" max="1500" step="10" aria-label="Words per minute">
+        <button id="wUp" class="icon sm" title="Faster (↑)" aria-label="Faster">+</button>
+        <output id="wpmOut"><b>350</b> wpm</output>
+      </div>
+      <div class="grp modes">
+        <div class="seg" id="mode" role="radiogroup" aria-label="Reading mode">
+          <button data-mode="word" title="One word at a time (1)">Word</button>
+          <button data-mode="chunk" title="Groups of words (2)">Chunk</button>
+          <button data-mode="pacer" title="Guided pacer over the full text (3)">Pacer</button>
+        </div>
+        <select id="chunkSel" aria-label="Words per chunk" title="Words per step ([ and ])">
+          <option value="1">1 word</option><option value="2">2 words</option><option value="3">3 words</option><option value="4">4 words</option><option value="5">5 words</option>
+        </select>
+        <button id="bOrp" class="toggle" aria-pressed="true" title="Focus letter: align each word on its recognition point (O)">Focus letter</button>
+      </div>
+      <div id="meta"></div>
+    </div>
+  </footer>
+</div>
+
+<div id="scrim" hidden></div>
+
+<aside class="drawer" id="dLib" hidden aria-label="Library">
+  <header><h2>Library</h2><button class="x" data-close aria-label="Close">×</button></header>
+  <div class="seg tabs" role="tablist">
+    <button data-tab="paste" class="on">Paste</button>
+    <button data-tab="file">File</button>
+    <button data-tab="url">Link</button>
+  </div>
+  <div class="tab" data-tab="paste">
+    <input id="pTitle" type="text" placeholder="Title (optional)" autocomplete="off">
+    <textarea id="pText" rows="8" placeholder="Paste or type the text you want to read"></textarea>
+    <button id="pAdd" class="primary">Start reading</button>
+  </div>
+  <div class="tab" data-tab="file" hidden>
+    <label id="drop" for="fIn">
+      <b>Drop a file here, or choose one</b>
+      <span>.txt · .md · .html · .pdf · .epub</span>
+    </label>
+    <input type="file" id="fIn" accept=".txt,.text,.md,.markdown,.html,.htm,.xhtml,.pdf,.epub,text/plain,text/markdown,text/html,application/pdf,application/epub+zip" hidden>
+    <p class="note">PDFs need a text layer (scanned pages have none). The PDF reader, pdf.js, downloads the first time you open a PDF.</p>
+  </div>
+  <div class="tab" data-tab="url" hidden>
+    <form id="uForm"><input id="uIn" type="url" placeholder="https://example.com/article" autocomplete="off"><button class="primary">Fetch</button></form>
+    <p class="note">Most sites stop other pages from reading them. If fetching fails, turn on the reader service in Settings, or copy the article and paste it.</p>
+  </div>
+  <p id="busy" hidden></p>
+  <h3>Your texts</h3>
+  <ul id="libList"></ul>
+</aside>
+
+<aside class="drawer" id="dStats" hidden aria-label="Reading stats">
+  <header><h2>Reading stats</h2><button class="x" data-close aria-label="Close">×</button></header>
+  <div id="statBody"></div>
+</aside>
+
+<aside class="drawer" id="dSet" hidden aria-label="Settings">
+  <header><h2>Settings</h2><button class="x" data-close aria-label="Close">×</button></header>
+  <h3>Look</h3>
+  <div class="field"><span>Theme</span>
+    <div class="seg" data-k="theme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="sepia">Sepia</button></div></div>
+  <div class="field"><span>Font</span>
+    <div class="seg" data-k="font"><button data-v="serif">Serif</button><button data-v="sans">Sans</button><button data-v="wide">Wide</button><button data-v="mono">Mono</button></div></div>
+  <label class="field"><span>Word size <output data-for="size"></output></span><input type="range" data-k="size" min="28" max="120" step="2"></label>
+  <label class="field"><span>Pacer text size <output data-for="psize"></output></span><input type="range" data-k="psize" min="16" max="34" step="1"></label>
+  <label class="check"><input type="checkbox" data-k="guides"> Show the focus guides above and below the word</label>
+  <label class="check"><input type="checkbox" data-k="fade"> Pacer: fade lines away from the one you are reading</label>
+
+  <h3>Pace</h3>
+  <label class="check"><input type="checkbox" data-k="smart"> Linger on punctuation, paragraph ends, long words and numbers</label>
+  <label class="check"><input type="checkbox" data-k="ramp"> Ramp up: start slower and build to your set speed</label>
+  <label class="field sub"><span>Ramp starts at <output data-for="rampFrom"></output></span><input type="range" data-k="rampFrom" min="0.3" max="0.95" step="0.05"></label>
+  <label class="field sub"><span>Ramp lasts <output data-for="rampSec"></output></span><input type="range" data-k="rampSec" min="5" max="120" step="5"></label>
+  <label class="check sub"><input type="checkbox" data-k="rampResume"> Ramp again after every pause (otherwise only after a pause of 30 s or more)</label>
+  <label class="check"><input type="checkbox" data-k="ctx"> When paused, show the sentence around the word</label>
+
+  <h3>Links</h3>
+  <label class="check"><input type="checkbox" data-k="proxy"> When a site blocks fetching, retry through the r.jina.ai reader service. The address you fetch is sent to that service.</label>
+
+  <h3>Keyboard</h3>
+  <dl class="keys">
+    <dt><kbd>Space</kbd></dt><dd>Play / pause</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next word</dd>
+    <dt><kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next sentence</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Faster / slower by 20 wpm</dd>
+    <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Word, Chunk, Pacer</dd>
+    <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Fewer / more words per step</dd>
+    <dt><kbd>O</kbd></dt><dd>Focus letter on / off</dd>
+    <dt><kbd>Home</kbd></dt><dd>Back to the start</dd>
+    <dt><kbd>F</kbd></dt><dd>Full screen</dd>
+    <dt><kbd>L</kbd> <kbd>S</kbd> <kbd>,</kbd></dt><dd>Library, Stats, Settings</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close a panel</dd>
+  </dl>
+  <button id="resetSet" class="ghost">Restore default settings</button>
+</aside>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="js/text.js"></script>
+<script src="js/import.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
