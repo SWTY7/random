@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#efe6d2">
+<title>Alibi</title>
+<meta name="description" content="A murder at a country house, simulated minute by minute. Every guest tells the truth except one. Ask the right questions, find the story that cannot be true.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23efe6d2'/%3E%3Ccircle cx='27' cy='27' r='15' fill='none' stroke='%232a2420' stroke-width='5'/%3E%3Cpath d='M38 38 L54 54' stroke='%232a2420' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='27' r='5' fill='%238b1e1e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>Alibi</b><span id="case-title">…</span></div>
+    <div id="budget" title="Questions you can still ask before the constabulary arrive"></div>
+    <div class="actions">
+      <button id="btn-sergeant" title="Ask the sergeant how things stand (costs 2 questions)">Sergeant</button>
+      <button id="btn-accuse" class="accent" title="Name the murderer">Accuse</button>
+      <button id="btn-new" title="Start another case">New case</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="left">
+      <nav class="seg" id="view-seg">
+        <button data-view="plan" class="on">Plan</button>
+        <button data-view="grid">Timeline</button>
+      </nav>
+      <div id="plan-wrap" class="view on"><svg id="plan" role="img" aria-label="Floor plan of the house"></svg></div>
+      <div id="grid-wrap" class="view"><div id="grid"></div></div>
+      <div id="scrub">
+        <button id="btn-play" class="icon" title="Play the evening (replay after the case is closed)" hidden>▶</button>
+        <button id="btn-prev" class="icon" title="Ten minutes earlier (←)">‹</button>
+        <input type="range" id="tick" min="0" max="30" value="5">
+        <button id="btn-next" class="icon" title="Ten minutes later (→)">›</button>
+        <span id="tick-label"></span>
+      </div>
+      <div id="trace-info"></div>
+    </section>
+
+    <section id="right">
+      <nav class="tabs" id="tabs">
+        <button data-tab="file" class="on">Case file</button>
+        <button data-tab="guests">Guests</button>
+        <button data-tab="interview">Interview</button>
+        <button data-tab="log">Transcript</button>
+      </nav>
+      <div class="tab on" id="tab-file"></div>
+      <div class="tab" id="tab-guests"></div>
+      <div class="tab" id="tab-interview"></div>
+      <div class="tab" id="tab-log"></div>
+      <div class="tab" id="tab-solution"></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" hidden><div class="sheet" id="modal-sheet"></div></div>
+<div id="toast" hidden></div>
+
+<script src="js/core.js"></script>
+<script src="js/manor.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/solver.js"></script>
+<script src="js/testimony.js"></script>
+<script src="js/casegen.js"></script>
+<script src="js/explain.js"></script>
+<script src="js/portrait.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/notebook.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
