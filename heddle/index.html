@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f1ebdf">
+<title>Heddle</title>
+<meta name="description" content="A handloom weaving studio: draft weaves, see the cloth, breed patterns, watch the loom work, and solve loom puzzles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f1ebdf'/%3E%3Cg stroke-width='7'%3E%3Cpath d='M14 6V58M32 6V58M50 6V58' stroke='%232c3e5c'/%3E%3Cpath d='M6 14H22M42 14H58M6 32H14M22 32H42M6 50H22M42 50H58' stroke='%23a8402f'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" class="logo"><g stroke-width="7"><path d="M14 6V58M32 6V58M50 6V58" stroke="#2c3e5c"/><path d="M6 14H22M42 14H58M6 32H14M22 32H42M6 50H22M42 50H58" stroke="#a8402f"/></g></svg>
+    <div><h1>Heddle</h1><div class="tag">a handloom on paper</div></div>
+  </div>
+  <nav id="tabs">
+    <button data-tab="studio" class="on">Studio</button>
+    <button data-tab="gallery">Pattern garden</button>
+    <button data-tab="loom">The loom</button>
+    <button data-tab="puzzles">Puzzles</button>
+    <button data-tab="guide">How weaving works</button>
+  </nav>
+</header>
+
+<!-- ============ STUDIO ============ -->
+<section id="studio" class="tab on">
+  <aside class="side">
+    <div class="box">
+      <h3>Design</h3>
+      <input id="d-name" class="name" spellcheck="false">
+      <div class="fam" id="d-family"></div>
+      <div class="row"><select id="d-newfam">
+        <option value="">Any kind</option><option value="twill">Twill</option><option value="point">Point twill</option><option value="satin">Satin</option>
+        <option value="overshot">Overshot</option><option value="summerwinter">Summer and winter</option><option value="twillblocks">Twill blocks</option><option value="plain">Plain and basket</option>
+      </select><button id="d-surprise" title="A new random design (R)">Surprise me</button></div>
+    </div>
+    <div class="box">
+      <h3>Loom</h3>
+      <div class="grid2">
+        <label>Shafts <input type="number" id="l-shafts" min="1" max="24"></label>
+        <label>Treadles <input type="number" id="l-treadles" min="1" max="24"></label>
+        <label>Ends <input type="number" id="l-ends" min="2" max="200"></label>
+        <label>Picks <input type="number" id="l-picks" min="2" max="200"></label>
+      </div>
+      <button id="l-liftplan" class="wide" title="One treadle per shaft; press several at once">Convert to liftplan</button>
+    </div>
+    <div class="box">
+      <h3>Colours</h3>
+      <div id="palette"></div>
+      <div class="hint">Click a colour, then paint the strips above the threading and right of the treadling. Double-click a colour to change it.</div>
+      <div class="chips" id="plans">
+        <button data-plan="solid">Solid</button><button data-plan="alt1">1 &amp; 1</button><button data-plan="alt2">2 &amp; 2</button><button data-plan="alt4">4 &amp; 4</button>
+        <button data-plan="logcabin">Log cabin</button><button data-plan="stripes">Stripes</button><button data-plan="swap">Swap warp/weft</button><button data-plan="newpal">New palette</button>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Transform</h3>
+      <div class="chips">
+        <button id="t-tromp" title="Treadle the way it is threaded: diagonal symmetry">Tromp as writ</button>
+        <button id="t-mirror" title="Add the threading backwards: a point">Mirror threading</button>
+        <button id="t-turn" title="Swap warp and weft (the same cloth turned 90°)">Turn the draft</button>
+        <button id="t-back" title="The draft for the other side of the cloth">Other side</button>
+        <button id="t-tidy" title="Renumber shafts and treadles in order of use">Tidy</button>
+        <button id="t-min" title="Smallest loom that weaves this exact cloth">Fewest shafts</button>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Save and share</h3>
+      <div class="chips">
+        <button id="s-save">Keep in my designs</button><button id="s-link">Copy link</button><button id="s-wif">Download WIF</button>
+        <label class="filebtn">Open WIF…<input type="file" id="s-open" accept=".wif,.WIF,text/plain"></label><button id="s-png">Save cloth picture</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="toolbar">
+      <div class="seg" id="seg-edit"><button data-edit="draft" class="on" title="Click the threading, tie-up and treadling">Edit the draft</button><button data-edit="cloth" title="Click the drawdown itself; Heddle works out the draft">Paint the cloth</button></div>
+      <div class="seg" id="seg-ddmode"><button data-dd="color" class="on">Colour</button><button data-dd="bw">Black &amp; white</button></div>
+      <button id="b-undo" class="ghost" title="Undo (Ctrl+Z)">↶ Undo</button><button id="b-redo" class="ghost" title="Redo (Ctrl+Y)">↷ Redo</button>
+    </div>
+    <div class="draftwrap"><canvas id="draft"></canvas></div>
+    <div class="status" id="draft-status">&nbsp;</div>
+  </div>
+
+  <aside class="clothside">
+    <div class="box clothbox">
+      <div class="clothhead"><h3>Cloth</h3>
+        <div class="seg small" id="seg-side"><button data-side="front" class="on">Front</button><button data-side="back">Back</button></div>
+        <div class="seg small" id="seg-look"><button data-look="cloth" class="on">Threads</button><button data-look="flat">Flat</button></div>
+      </div>
+      <canvas id="cloth" width="400" height="400"></canvas>
+      <label class="zoom">Scale <input type="range" id="c-zoom" min="2" max="28" value="9"></label>
+    </div>
+    <div class="box" id="analysis"></div>
+    <div class="box"><h3>My designs</h3><div id="mine" class="mine"></div></div>
+  </aside>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section id="gallery" class="tab">
+  <div class="gbar">
+    <div><h2>Pattern garden</h2><p class="lede">Every swatch is a working draft. Pick the ones you like and breed the next generation from them: children mix their parents' threadings, tie-ups and colours, with a little mutation. Designs whose floats would be too long to wear well are weeded out.</p></div>
+    <div class="gctl">
+      <select id="g-fam"><option value="">Any kind</option><option value="twill">Twill</option><option value="point">Point twill</option><option value="satin">Satin</option><option value="overshot">Overshot</option><option value="summerwinter">Summer and winter</option><option value="twillblocks">Twill blocks</option></select>
+      <button id="g-new">Fresh seeds</button>
+      <button id="g-breed" class="accent" disabled>Breed from favourites</button>
+      <span id="g-gen" class="gen"></span>
+    </div>
+  </div>
+  <div id="g-grid" class="ggrid"></div>
+</section>
+
+<!-- ============ LOOM ============ -->
+<section id="loom" class="tab">
+  <div class="loombar">
+    <div><h2>The loom</h2><p class="lede" id="loom-name"></p></div>
+    <div class="gctl">
+      <button id="lm-play" class="accent">▶ Weave</button><button id="lm-step">One pick</button><button id="lm-reset">Cut off</button>
+      <label>Speed <input type="range" id="lm-speed" min="0.3" max="6" step="0.1" value="1.2"></label>
+      <label><input type="checkbox" id="lm-sound"> Sound</label>
+    </div>
+  </div>
+  <canvas id="loomcv"></canvas>
+  <div class="status" id="loom-info"></div>
+</section>
+
+<!-- ============ PUZZLES ============ -->
+<section id="puzzles" class="tab">
+  <aside class="plist" id="p-list"></aside>
+  <div class="pmain">
+    <h2 id="p-title"></h2>
+    <p class="lede" id="p-text"></p>
+    <div class="pcloths">
+      <figure><canvas id="p-target" width="300" height="220"></canvas><figcaption>The cloth to weave</figcaption></figure>
+      <figure><canvas id="p-yours" width="300" height="220"></canvas><figcaption>Your loom weaves this</figcaption></figure>
+      <div class="pscore"><div id="p-score">0%</div><div class="hint">of the cells match</div><label><input type="checkbox" id="p-diff"> Show where they differ</label><button id="p-reset" class="ghost">Start again</button><button id="p-reveal" class="ghost">Show me</button></div>
+    </div>
+    <div class="draftwrap"><canvas id="p-draft"></canvas></div>
+    <div class="status" id="p-status">&nbsp;</div>
+  </div>
+</section>
+
+<!-- ============ GUIDE ============ -->
+<section id="guide" class="tab">
+  <article class="guide">
+    <h2>How weaving works, in one page</h2>
+    <p>Cloth is two sets of threads at right angles. The <b>warp</b> is stretched lengthwise on the loom first. The <b>weft</b> is then passed across it, one row (a <b>pick</b>) at a time. Where the warp is on top you see warp; where it is underneath you see weft. A weave is nothing more than the pattern of over and under.</p>
+    <h3>The loom</h3>
+    <p>On a floor loom each warp end passes through the eye of a <b>heddle</b>, and each heddle hangs on one of a few <b>shafts</b>. Lift a shaft and every end on it rises together, opening a gap (the <b>shed</b>) for the shuttle. <b>Treadles</b> under the weaver's feet are tied to shafts, so one press lifts a chosen set of them.</p>
+    <h3>The draft</h3>
+    <p>A weaving draft writes all of this on squared paper, and Heddle uses the usual layout:</p>
+    <ul>
+      <li><b>Threading</b> (top): one column per warp end, one row per shaft. A mark says which shaft that end goes through.</li>
+      <li><b>Tie-up</b> (top right): one column per treadle. A mark says that treadle lifts that shaft.</li>
+      <li><b>Treadling</b> (right): one row per pick. A mark says which treadle is pressed for that pick.</li>
+      <li><b>Drawdown</b> (the big grid): the cloth it makes. An end is up on a pick exactly when its shaft is lifted by a treadle pressed on that pick.</li>
+    </ul>
+    <p>That last rule is the whole of it: the drawdown is a kind of multiplication of threading, tie-up and treadling. It also works backwards. Ends that go up and down together can share a shaft, so the number of different columns in a drawdown is the number of shafts it needs. "Paint the cloth" in the Studio uses this: draw the over-and-under you want, and Heddle writes the draft for the smallest loom that weaves it.</p>
+    <h3>Floats</h3>
+    <p>A thread that passes over several others without interlacing is a <b>float</b>. Long floats look rich (satin is all floats) but snag and sag. The analysis panel reports the longest float on each side, and marks any thread that never interlaces at all, which would simply fall out of the cloth.</p>
+    <h3>The families in the pattern garden</h3>
+    <ul>
+      <li><b>Plain weave</b> and <b>basket</b>: over one, under one, or in pairs.</li>
+      <li><b>Twill</b>: each pick steps one end along from the last, making diagonals. Reverse the threading and the diagonal turns (herringbone, point, diamonds); treadle "as drawn in" and the design becomes symmetric about the diagonal.</li>
+      <li><b>Satin</b>: the binding points are scattered by a step (the counter) that shares no factor with the number of shafts, so no diagonal shows and the floats lie smooth.</li>
+      <li><b>Overshot</b>: a heavy pattern weft floats over blocks of warp on a four-shaft loom, tied down by a fine plain-weave pick in between. The traditional coverlet weave.</li>
+      <li><b>Summer and winter</b>: every block has its own pattern shaft, and two tie-down shafts keep floats to three ends, so the cloth is sturdy on both sides.</li>
+      <li><b>Twill blocks</b>: four shafts per block, each block woven warp-faced or weft-faced, giving checkerboards and other two-colour block designs.</li>
+    </ul>
+    <h3>Colour and weave</h3>
+    <p>Colour order and weave together can make patterns that neither has alone. Houndstooth is just a 2/2 twill with four dark and four light threads in both directions; log cabin is plain weave with alternating colours that shift phase every few threads. Try them under <i>Colours</i>.</p>
+    <h3>Files</h3>
+    <p>Designs can be saved as <b>WIF</b> (Weaving Information File), the plain-text format that most weaving software reads, and WIF files can be opened here. Everything stays in your browser.</p>
+  </article>
+</section>
+
+<div id="toast" class="toast hidden"></div>
+<input type="color" id="colorpick" class="hiddeninput">
+
+<script src="js/core.js"></script>
+<script src="js/draft.js"></script>
+<script src="js/library.js"></script>
+<script src="js/wif.js"></script>
+<script src="js/render.js"></script>
+<script src="js/loom.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
