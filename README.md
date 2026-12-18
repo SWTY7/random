@@ -5,6 +5,7 @@ Open the root `index.html` to pick one. If your browser blocks local files, run 
 
 | Project | What it is |
 |---|---|
+| [`alibi/`](alibi/) | **Alibi**, a country-house murder that is simulated, then proved: question the guests and find the one story that cannot be true |
 | [`cognate/`](cognate/) | **Cognate**, a language-family simulator with sound laws, etymologies, a speech synthesiser and reconstruction puzzles |
 | [`mother-tongue/`](mother-tongue/) | **Mother Tongue**, a language family that evolves by regular sound change, with speech synthesis and a machine linguist |
 | [`primordial/`](primordial/) | **Primordial**, an evolving ecosystem of creatures with neural-network brains, with a live tree of life |
