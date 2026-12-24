@@ -5,6 +5,7 @@ Open the root `index.html` to pick one. If your browser blocks local files, run 
 
 | Project | What it is |
 |---|---|
+| [`clockwork-hand/`](clockwork-hand/) | **Clockwork Hand**, a drawing automaton: sketch something and get the cams for a machine that draws it, then learn to read cams |
 | [`strike-note/`](strike-note/) | **Strike Note**, a bell foundry with a live finite-element solver: design and tune bells, then compose and ring changes on them |
 | [`heddle/`](heddle/) | **Heddle**, a weaving studio: drafts, thread-by-thread cloth, a pattern garden you breed, an animated loom, puzzles and WIF files |
 | [`alibi/`](alibi/) | **Alibi**, a country-house murder that is simulated, then proved: question the guests and find the one story that cannot be true |
