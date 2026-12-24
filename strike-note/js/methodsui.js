@@ -77,7 +77,7 @@
 
   // ---- Inventing
   function invent() {
-    if (inv) { stop(); return; } stop(); $('i-go').textContent = 'Stop'; const style = n % 2 ? 'plain' : $('i-style').value; let lastN = -1;
+    if (inv) { stop(); return; } stop(); $('i-go').textContent = 'Stop'; const style = n % 2 || n < 6 ? 'plain' : $('i-style').value; let lastN = -1;
     const show = (b, tries, busy) => {
       const known = pn => { for (const l of Q.LIB) if (l[1] === n) try { if (Q.write(Q.parse(l[2], n)) === pn) return l[0]; } catch (e) { /* not this one */ } return null; };
       $('i-out').innerHTML = `<p class="hint">${busy ? tries.toLocaleString('en-GB') + ' tried so far' : b.length ? 'Best of ' + tries.toLocaleString('en-GB') + '. Choose one to see its line.' : 'Nothing true came up. Try again.'}</p>` + b.map((x, i) => { const w = Q.write(x.M.ch), k = known(w); names[w] = names[w] || Q.inventName(Math.random); x.name = k || names[w] + (x.F.cls ? ' ' + x.F.cls : ''); return `<button class="inv" data-i="${i}"><b>${esc(x.name)} ${Q.STAGES[n]}</b>${k ? ' rediscovered' : ''}<span>${x.pn}</span><span>${x.F.changes} changes, ${x.F.music.runs} runs</span></button>`; }).join('');
@@ -88,7 +88,7 @@
   }
   function init() {
     $('m-stage').innerHTML = STAGE.map(s => `<option value="${s}">${s}, ${Q.STAGES[s]}</option>`).join('');
-    $('m-stage').onchange = e => { n = +e.target.value; $('i-out').innerHTML = ''; const L = all(n); load(L.find(m => m.name === 'Plain Bob') || L[0]); $('i-style').disabled = n % 2 === 1; if (n % 2) $('i-style').value = 'plain'; };
+    $('m-stage').onchange = e => { n = +e.target.value; $('i-out').innerHTML = ''; const L = all(n); load(L.find(m => m.name === 'Plain Bob') || L[0]); const only = n % 2 === 1 || n < 6; $('i-style').disabled = only; if (only) $('i-style').value = 'plain'; };
     $('m-pick').onchange = e => { const m = all(n)[+e.target.value]; if (m) load(m); };
     $('m-pn').addEventListener('input', e => {
       stop(); const txt = e.target.value;
