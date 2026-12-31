@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121017">
+<title>Other Elements</title>
+<meta name="description" content="Change the laws of physics and get that universe's own periodic table, solved atom by atom from quantum mechanics.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121017'/%3E%3Crect x='10' y='10' width='44' height='44' rx='5' fill='none' stroke='%23f2b04a' stroke-width='4'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' fill='%23f2b04a' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">?</span><div><h1>Other Elements</h1><p>periodic tables of universes that aren’t ours</p></div></div>
+  <nav id="tabs"><button data-tab="table" class="on">The table</button><button data-tab="field">Fieldwork</button><button data-tab="guide">How it works</button></nav>
+</header>
+
+<main id="table" class="tab on">
+  <section class="universes" id="presets" aria-label="Ready-made universes"></section>
+  <section class="laws" aria-label="Laws of physics">
+    <div class="law"><label>Dimensions of space</label><div class="seg" id="law-D"></div></div>
+    <div class="law"><label>Spin states of the electron</label><div class="seg" id="law-g"></div></div>
+    <div class="law"><label for="law-p">Force falls off as <output id="out-p"></output></label><input type="range" id="law-p" min="0.6" max="1.3" step="0.05"></div>
+    <div class="law"><label for="law-kappa">Electrons repel at <output id="out-kappa"></output></label><input type="range" id="law-kappa" min="0" max="1" step="0.1"></div>
+    <div class="law"><label for="law-range">Reach of the force <output id="out-range"></output></label><input type="range" id="law-range" min="0" max="7" step="1"></div>
+  </section>
+  <p class="blurb" id="blurb"></p>
+  <div class="tablebar">
+    <div class="seg" id="colour"><button data-c="glow" class="on">Glow</button><button data-c="kind">Character</button><button data-c="ion">Grip on electrons</button><button data-c="size">Size</button><button data-c="block">Shell being filled</button></div>
+    <button id="eyes" class="toggle" title="Shift all light so that hydrogen's red line sits where ours does"></button>
+    <span id="legend"></span>
+    <span class="grow"></span>
+    <span id="progress"></span>
+    <button id="more">Solve more elements</button>
+    <button id="copy">Copy link</button>
+  </div>
+  <div class="scroller"><div id="grid" role="grid" aria-label="Periodic table"></div></div>
+
+  <div class="lower">
+    <section class="panel atom">
+      <canvas id="atom" width="640" height="640" aria-label="Picture of the selected atom"></canvas>
+      <p class="cap" id="atomcap"></p>
+      <div class="shells" id="shells"></div>
+    </section>
+    <section class="panel facts" id="facts"></section>
+    <section class="panel rules" id="rules"></section>
+  </div>
+  <section class="panel">
+    <div class="charthead"><h2>What it costs to take one electron</h2><span id="chartnote"></span><button id="measured" class="toggle on">Measured values</button></div>
+    <div id="chart"></div>
+  </section>
+</main>
+
+<main id="field" class="tab"></main>
+
+<main id="guide" class="tab"><article>
+  <h2>What this is</h2>
+  <p>The periodic table is not a law of nature. It is a consequence of a few: space has three dimensions, electrons have two spin states and never share a state, and the electric force falls off as the square of the distance. Change any of those and chemistry reshuffles.</p>
+  <p>Other Elements starts from the laws and solves the atoms one at a time. Nothing in it knows what the real table looks like. Set the laws to ours and the familiar shape appears by itself: rows of 2, 8, 8, 18, 18, 32 and 32, transition metals and lanthanides in their places, and even the oddities of chromium and copper.</p>
+  <h2>Why rows have the lengths they do</h2>
+  <p>An orbital’s shape is labelled s, p, d, f and so on. In <i>D</i> dimensions there is always one s shape, and there are <i>D</i> p shapes, one for each direction to point in. Each shape holds one electron per spin state. So the first row has <b>g</b> elements and the second has <b>g × (1 + D)</b>: that is 2 and 8 here, 2 and 10 in four dimensions, 3 and 12 with three spin states.</p>
+  <p>Our own rows come in pairs (8, 8, 18, 18) because electrons repel each other. Inner electrons hide the nucleus, and d and f orbitals, which stay away from the centre, feel that most and have to wait. Turn the repulsion down to zero and the pairs vanish: 2, 8, 18, 32.</p>
+  <h2>How each atom is solved</h2>
+  <p>Every electron moves in the pull of the nucleus, the averaged push of all the others, and an exchange term that accounts for electrons of the same spin avoiding each other. The orbitals decide the push and the push decides the orbitals, so the program goes round until they agree. To find the next element it adds one proton and one electron, tries the plausible places for the electron, and keeps the arrangement with the lowest energy.</p>
+  <ul>
+    <li>The radial wave equation is solved in any number of dimensions on a logarithmic grid.</li>
+    <li>The repulsion between two electron shells is the chosen force law averaged over all angles between them.</li>
+    <li>Exchange is that of a uniform gas of electrons, worked out again for each dimension, force law and spin count.</li>
+    <li>Cost to take one electron: the energy of the ion minus the energy of the atom, both fully solved.</li>
+    <li>Glow: the outer electron’s excited levels and the light of each allowed jump, added up into the colour of a discharge tube.</li>
+  </ul>
+  <h2>How good is it?</h2>
+  <p>With our laws, total energies match published exchange-only calculations to at least six figures (neon: −127.4907 Hartree). The cost of taking an electron is within about 0.95 electronvolts of the measured value on average for the first 86 elements, with nothing adjusted to fit. The chart on the first page shows both.</p>
+  <h2>Where not to trust it</h2>
+  <ul>
+    <li><b>No relativity.</b> Real heavy atoms have very fast inner electrons, which is why gold is yellow and mercury liquid. Not here.</li>
+    <li><b>Averaged electrons.</b> Real electrons dodge one another; here each feels only the average of the rest. Oxygen comes out too easy to ionise, and some transition and lanthanide elements put an electron in the wrong one of two nearly equal shells.</li>
+    <li><b>Colours are rough.</b> One electron jumps at a time while the others stay put. Sodium’s famous line comes out at about 595 nm instead of 589; elements with several outer electrons are much less reliable.</li>
+    <li><b>Chemistry is by counting.</b> Formulas come from electrons to give and places to fill, as in a school textbook. No molecule is solved.</li>
+    <li><b>Only the electrons change.</b> Nuclei are assumed to exist and stay together in every universe. When a table stops, it is because the next atom could not hold its last electron.</li>
+    <li>In four or more dimensions, the “natural” electric force would fall so steeply that atoms collapse. The force law is therefore a separate setting.</li>
+  </ul>
+  <p>Names of elements in other universes are invented. The ones that describe a colour or a size are telling the truth.</p>
+</article></main>
+
+<script src="js/engine.js"></script>
+<script src="js/table.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/main.js"></script>
+<script src="js/field.js"></script>
+</body>
+</html>
