@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9efec">
+<title>Trowel</title>
+<meta name="description" content="Excavate a site whose whole history was simulated layer by layer, date it from soil, coins and pottery, then watch what really happened.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e9efec'/%3E%3Cpath d='M10 54 24 20 44 40Z' fill='%2350635f'/%3E%3Cpath d='M34 30 54 10' stroke='%23a3302a' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 54 24 20 44 40Z" fill="#50635f"/><path d="M34 30 54 10" stroke="#a3302a" stroke-width="7" stroke-linecap="round"/></svg>
+  <h1>Trowel</h1><p id="sitename"></p><span class="grow"></span>
+  <div class="days"><b id="days"></b> <span id="dayword">days left</span></div>
+  <button id="help">How to dig</button><button id="new">New site</button>
+</header>
+<main id="work">
+  <section class="trench">
+    <div class="tools"><button id="t-look" class="on">Look</button><button id="t-cut">Cut a section (1 day)</button><span id="hint"></span></div>
+    <canvas id="plan" tabindex="0" aria-label="The trench seen from above. Contexts can also be chosen in the matrix."></canvas>
+    <div id="sections"></div>
+  </section>
+  <aside>
+    <section id="card" class="box"></section>
+    <section class="box"><h2>The record</h2><p class="small">Latest at the top. A line means the upper one is later. Red dots are what the report must date.</p><div id="matrix"></div></section>
+  </aside>
+  <section class="box wide" id="report"></section>
+</main>
+<main id="after" hidden></main>
+<dialog id="guide">
+  <h2>How to dig</h2>
+  <p>People lived here for centuries. They dug holes, dumped rubbish, built, and knocked down. Each lump of soil they left is a <b>context</b> with a number. Work out when four things happened before the money runs out.</p>
+  <ol>
+    <li><b>Dig the latest first.</b> Click a context, then dig it. If something still lies over part of it, that comes up too: finds get mixed and your dates may be wrong.</li>
+    <li><b>Not sure which is on top?</b> Clean the edge between two contexts for a quarter of a day, or cut a section and look at the layers from the side.</li>
+    <li><b>Finds give the earliest date.</b> A layer holding a coin of 1290 was laid down in 1290 or later, and so was everything above it. Old things linger, so an old pot proves little.</li>
+    <li><b>Things above give the latest date.</b> If a pit is sealed under the flood of 1388, it is older than 1388. The chronicle lists fires and floods, but not all of them happened here.</li>
+    <li><b>Radiocarbon</b> gives a range that holds the true date. You have three samples.</li>
+    <li><b>Then report.</b> Set a bracket for each question. It must contain the true year. The narrower it is, the more it scores, up to 25 each.</li>
+  </ol>
+  <button id="guide-close" class="main">Start digging</button>
+</dialog>
+<script src="js/site.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
