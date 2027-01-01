@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clockwork Hand</title>
+<meta name="description" content="Draw something and get the brass cams for a machine that draws it. Then learn to read cams without seeing the drawing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231c352c'/%3E%3Cpath d='M33 8c14 0 22 11 20 24-1 9-9 12-11 19-2 5-9 7-15 4C15 50 9 43 11 31 13 17 20 8 33 8z' fill='%23d9a441'/%3E%3Ccircle cx='32' cy='33' r='5' fill='%231c352c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>Clockwork Hand</h1><nav id="tabs"><button data-t="bench" class="on">Workbench</button><button data-t="read">Read the cams</button><button data-t="notes">How it works</button></nav></header>
+<main id="bench" class="room on">
+  <section class="side">
+    <h2>What should it draw?</h2>
+    <canvas id="pad" aria-label="Paper. Draw here with one or more strokes."></canvas>
+    <div class="row"><select id="art" aria-label="Ready-made drawings"></select><button id="undo">Undo stroke</button><button id="clear">Clear</button></div>
+    <label class="stack">Or write a word <input id="word" maxlength="14" autocomplete="off" spellcheck="false" placeholder="up to 14 letters"></label>
+    <h2>How should it be built?</h2>
+    <label class="slide"><span>Cam radius</span><input type="range" id="R0" min="36" max="180" step="2"><output></output></label>
+    <label class="slide"><span>Roller radius</span><input type="range" id="q" min="1" max="12" step="0.5"><output></output></label>
+    <label class="slide"><span>Drawing size</span><input type="range" id="size" min="0.4" max="1.15" step="0.05"><output></output></label>
+    <label class="slide"><span>Care at corners</span><input type="range" id="care" min="0.25" max="6" step="0.25"><output></output></label>
+    <button id="fit" class="brass">Find the smallest cams that work</button>
+  </section>
+  <section class="machine"><canvas id="m" aria-label="The machine, seen from above. Drag to turn the shaft."></canvas>
+    <div class="row over"><button id="play">Stop</button><label>Speed <input type="range" id="speed" min="0.02" max="0.5" step="0.01" value="0.09"></label><label><input type="checkbox" id="ghost" checked> show the drawing you asked for</label></div></section>
+  <section class="side">
+    <div id="verdict"></div>
+    <h2>Arm angles over one turn</h2><div class="chart"><canvas id="g1" aria-label="Angle of each arm through one turn"></canvas><div class="tip" hidden></div></div>
+    <h2>How hard the cams push sideways</h2><div class="chart"><canvas id="g2" aria-label="Pressure angle of each cam through one turn"></canvas><div class="tip" hidden></div></div>
+    <p class="note" id="advice"></p>
+    <button id="svg">Save parts for laser cutting</button>
+  </section>
+</main>
+<main id="read" class="room">
+  <section class="machine"><canvas id="rm" aria-label="Two cams and their levers. Drag to turn the shaft."></canvas><div class="row over"><button id="rplay">Stop</button><span id="rcue"></span></div></section>
+  <section class="side quiz"><h2 id="rq">Which drawing is cut into these cams?</h2><div id="choices"></div><p id="rmsg" aria-live="polite"></p><div class="row"><button id="rnext" class="brass" hidden>Next machine</button></div><p id="rscore"></p></section>
+</main>
+<main id="notes" class="room"><article>
+<h2>A drawing is two numbers that change</h2>
+<p>The pen hangs from two jointed arms. If you know the angle of each upper arm, you know where the pen is. So any drawing can be stored as two lists of angles, and a cam is a way to store a list of angles in metal: its radius says how far to push the lever at each moment of the turn. A third, smaller cam lifts the pen between strokes. The draughtsman and writer automata of the 1770s worked this way.</p>
+<h2>What the simulation does</h2>
+<p>First it plans the hand: slower round tight bends, stopping at corners, gliding between strokes. Then it works out where each roller must be and cuts the cam with a cutter the size of that roller. Then it throws the drawing away, turns the shaft, lets the rollers rest on the metal, and follows the linkage to the pen. The ink you see comes from the cut cams.</p>
+<h2>How it goes wrong</h2>
+<p>A roller cannot reach into a hollow tighter than itself, so large rollers round off detail, and the cutter shaves away metal that was needed. A steep cam pushes the roller sideways more than outward. Past about 50 degrees a real lever would jam. Bigger cams are gentler, which is why wordy automata have a stack of them or very large ones.</p>
+<h2>Reading cams</h2>
+<p>Bumps in the lift cam count the pen lifts. A smooth, slow outline means long curves; sharp notches mean corners. If both levers swing out together the pen moves up or down the page, and if they swing the same way round it moves sideways. The heart and other symmetrical drawings made in one stroke give two cams that are mirror images of each other.</p>
+<h2>Building one</h2>
+<p>The parts file is drawn at full size in millimetres, with a separate outline for each part. Cut the cams from 3 mm plywood or acrylic, use the roller size given in the file, and hold the rollers against the cams with a rubber band. The file has the lift cam but not the linkage from it to the pen, so that part is yours to design. Friction, play and the pen’s weight are not simulated, so expect some character.</p>
+</article></main>
+<div id="toast" role="status" hidden></div>
+<script src="js/kin.js"></script><script src="js/art.js"></script><script src="js/machine.js"></script><script src="js/main.js"></script>
+</body>
+</html>

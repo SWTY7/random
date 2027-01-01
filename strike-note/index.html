@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strike Note</title>
+<meta name="description" content="A bell foundry in the browser. Draw a bell, let finite elements find its partials, tune it on the lathe, then ring changes on it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d2b2f'/%3E%3Cpath d='M32 10c-9 0-11 6-12 15-1 11-4 16-9 21h42c-5-5-8-10-9-21-1-9-3-15-12-15z' fill='%23c98a2e'/%3E%3Ccircle cx='32' cy='51' r='5' fill='%23c98a2e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="top">
+  <h1>Strike Note</h1>
+  <nav id="tabs">
+    <button data-tab="foundry" class="on">Foundry</button>
+    <button data-tab="shop">Tuning shop</button>
+    <button data-tab="methods">Methods</button>
+    <button data-tab="tower">Tower</button>
+    <button data-tab="notes">Notes</button>
+  </nav>
+  <label class="vol">Volume <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7"></label>
+</header>
+
+<main>
+<section id="foundry" class="tab on">
+  <div class="pane draw">
+    <div class="bar">
+      <select id="f-preset" aria-label="Starting shape">
+        <option value="church">Church bell, minor third</option>
+        <option value="major">Major-third bell</option>
+        <option value="old">Old-style bell, untuned hum</option>
+        <option value="beehive">Beehive bell, about 1100</option>
+        <option value="hand">Thin-walled bell</option>
+        <option value="bowl">Singing bowl</option>
+      </select>
+      <button id="f-undo" title="Undo (Ctrl+Z)">Undo</button>
+    </div>
+    <canvas id="f-section" aria-label="Cross-section of the bell. Drag the points to reshape it."></canvas>
+    <p class="hint" id="f-hint">Drag round points to move the outside, square ones to thicken or thin the wall.</p>
+  </div>
+  <div class="pane view">
+    <canvas id="f-3d" aria-label="The bell vibrating in the selected partial"></canvas>
+    <div id="f-mode"></div>
+    <div class="strikebar"><button id="f-strike" class="big">Strike the bell</button><button id="f-solo">This partial only</button><button id="f-sine" title="A plain tone at the pitch the ear reports">The note you hear</button></div>
+  </div>
+  <div class="pane data">
+    <div class="facts" id="f-facts"></div>
+    <table id="f-table"><thead><tr><th>Partial</th><th>Hz</th><th>Off by</th><th>Rings for</th><th>Sounding</th></tr></thead><tbody></tbody></table>
+    <h2>What the ear makes of it</h2>
+    <div class="chartbox"><canvas id="f-ear" aria-label="Partials and the pitch the ear assigns"></canvas><div class="tip" hidden></div></div>
+    <p class="hint" id="f-earnote"></p>
+    <div class="bar"><button id="f-stl" title="The shape as a solid, 100 mm across the mouth">Save 3D model</button><button id="f-wav">Save sound</button></div>
+  </div>
+  <div class="pane controls">
+    <label>Mouth <input type="range" id="f-d" min="0.12" max="2.8" step="0.01"><output id="f-dv"></output></label>
+    <label>Clapper <input type="range" id="f-clap" min="0.25" max="2.5" step="0.05"><output id="f-clapv"></output></label>
+    <label title="No casting is perfectly round. Unevenness splits each partial into a pair that beats.">Unevenness <input type="range" id="f-warble" min="0" max="1.5" step="0.05"><output id="f-warblev"></output></label>
+    <label>Tune to <select id="f-target"></select></label>
+    <button id="f-tune" class="accent">Tune it for me</button>
+  </div>
+</section>
+
+<section id="shop" class="tab">
+  <div class="pane orders"><h2>The ring of eight</h2><ol id="s-orders"></ol><button id="s-extra">Another bell from the yard</button></div>
+  <div class="pane lathe">
+    <div id="s-letter"></div>
+    <canvas id="s-section" aria-label="The bell on the lathe. Hold on the inside wall to cut metal away."></canvas>
+    <div class="bar">
+      <span class="seg" id="s-width"><button data-w="0.07">Narrow tool</button><button data-w="0.14" class="on">Medium</button><button data-w="0.24">Broad</button></span>
+      <span class="seg" id="s-feed"><button data-f="0.00006">Fine</button><button data-f="0.0002" class="on">Steady</button><button data-f="0.0006">Heavy</button></span>
+      <span class="grow"></span><button id="s-strike">Strike</button><button id="s-advice" title="Shows where the old tuner would cut. Costs one star.">Ask the tuner</button><button id="s-recast">Recast</button>
+    </div>
+  </div>
+  <div class="pane dials"><h2>Tuning forks</h2><div id="s-dials"></div><div id="s-verdict"></div><button id="s-hang" class="accent">Hang this bell</button></div>
+</section>
+
+<section id="methods" class="tab">
+  <div class="pane editor">
+    <div class="bar"><select id="m-stage" aria-label="Number of bells"></select><select id="m-pick" aria-label="Method"></select></div>
+    <label class="pn">Place notation <input id="m-pn" spellcheck="false" autocomplete="off"></label>
+    <div id="m-error" role="status"></div>
+    <div id="m-facts"></div>
+    <h2>Compose a touch</h2>
+    <div class="bar wrap"><label>Length <select id="c-len"></select></label><label>Equal parts <select id="c-parts"></select></label><label><input type="checkbox" id="c-single" checked> singles</label><button id="c-go" class="accent">Search</button></div>
+    <div id="c-out"></div>
+  </div>
+  <div class="pane line"><div class="bar"><h2 id="m-title"></h2><span class="grow"></span><label>Follow bell <select id="m-bell"></select></label><button id="m-ring">Ring it</button></div><div id="m-scroll"><canvas id="m-line" aria-label="The rows of the plain course with one bell's path drawn"></canvas></div></div>
+  <div class="pane invent">
+    <h2>Invent a method</h2>
+    <p class="hint">Changes are picked at random around the treble's path, mirrored, and kept only if the course is true and comes home.</p>
+    <div class="bar wrap"><select id="i-style" aria-label="Kind of method"><option value="treble">Treble dodges</option><option value="plain">Treble hunts plainly</option></select><button id="i-go" class="accent">Invent</button></div>
+    <div id="i-out"></div>
+  </div>
+</section>
+
+<section id="tower" class="tab">
+  <div class="pane belfry"><canvas id="t-view" aria-label="Bells swinging full circle in their frame"></canvas><div id="t-call" aria-live="polite"></div></div>
+  <div class="pane rows"><canvas id="t-rows" aria-label="Rows being rung"></canvas></div>
+  <div class="pane controls">
+    <label>Bells <select id="t-ring"></select></label>
+    <label>Number <select id="t-n"></select></label>
+    <label>Method <select id="t-method"></select></label>
+    <label>Touch <select id="t-touch"></select></label>
+    <label>You ring <select id="t-you"></select></label>
+    <label>Pace <input type="range" id="t-pace" min="140" max="420" step="5" value="235"><output id="t-pacev"></output></label>
+    <label id="t-tenorl">Tenor <input type="range" id="t-tenor" min="0.6" max="2.2" step="0.02" value="1.24"><output id="t-tenorv"></output></label>
+    <span class="grow"></span>
+    <button id="t-go" class="accent big">Look to!</button>
+  </div>
+  <div id="t-score" class="pane"></div>
+</section>
+
+<section id="notes" class="tab"><article id="n-body"></article></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="js/fem.js"></script>
+<script src="js/bell.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/acoustics.js"></script>
+<script src="js/methods.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/section.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/foundry.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/methodsui.js"></script>
+<script src="js/tower.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
